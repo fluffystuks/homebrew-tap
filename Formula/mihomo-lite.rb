@@ -11,6 +11,7 @@ class MihomoLite < Formula
 
   def install
     bin.install "mihomo-lite-darwin-arm64" => "vpn"
+    chmod 0755, bin/"vpn"
   end
 
   def caveats

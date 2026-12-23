@@ -1,0 +1,43 @@
+name: Update mihomo-lite
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update-mihomo-lite
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the stable release and update the formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=fluffystuks/mihomo-lite
+          asset=mihomo-lite-darwin-arm64
+          formula=Formula/mihomo-lite.rb
+          tag=$(gh release view -R "$repo" --json tagName --jq .tagName)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${tag#v}
+          current=$(awk -F'"' '/^  version /{print $2}' "$formula")
+          if [[ "$current" == "$version" ]]; then exit 0; fi
+          [[ "$(printf '%s\n' "$current" "$version" | sort -V | tail -1)" == "$version" ]]
+          gh release download "$tag" -R "$repo" -p "$asset" -p SHA256SUMS.txt -p VERSION -D "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          [[ "$(cat VERSION)" == "$version" ]]
+          sha=$(sha256sum "$asset" | cut -d' ' -f1)
+          grep -Fx "$sha  $asset" SHA256SUMS.txt
+          cd "$GITHUB_WORKSPACE"
+          sed -i -E "s|/download/v[0-9.]+/|/download/$tag/|; s/^  version .*/  version \"$version\"/; s/^  sha256 .*/  sha256 \"$sha\"/" "$formula"
+          grep -F "/download/$tag/$asset" "$formula"
+          ruby -c "$formula"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update mihomo-lite to $version" -- "$formula"
+          git push origin HEAD:main
