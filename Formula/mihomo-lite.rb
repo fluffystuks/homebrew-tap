@@ -1,9 +1,9 @@
 class MihomoLite < Formula
   desc "Lightweight VPN client with a native menu bar and command-line interface"
   homepage "https://github.com/fluffystuks/mihomo-lite"
-  url "https://github.com/fluffystuks/mihomo-lite/releases/download/v1.4.7/mihomo-lite-darwin-arm64", using: :nounzip
-  version "1.4.7"
-  sha256 "1ea88aeb02ddbca1e7c6e6a381a22c430c715b17e4711a4f83c5b7b4d221f727"
+  url "https://github.com/fluffystuks/mihomo-lite/releases/download/v1.5.1/mihomo-lite-darwin-arm64", using: :nounzip
+  version "1.5.1"
+  sha256 "1f394d85db0e344644fa752b2257b3576e0d3ddc46c870650797dd419f6d74bb"
 
   depends_on arch: :arm64
   depends_on :macos
